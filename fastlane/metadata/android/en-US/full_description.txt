@@ -1,0 +1,8 @@
+Radio Horizon is a minimalist internet radio player built with Jetpack Compose and Media3.
+
+Features:
+- Home (Dashboard): Interactive global station discovery with live playback status and quick controls.
+- Signals: Browse and filter worldwide radio stations by preferred languages and countries.
+- Library: Save favorite stations to your wishlist and revisit recently played stations.
+- Background Playback: Powered by Media3 ExoPlayer and MediaSessionService for continuous audio and system media controls.
+- Settings: Customize globe station density, preferred languages, preferred countries, and manage local data.
