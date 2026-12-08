@@ -48,6 +48,8 @@ app/release/
 # Signing keys
 *.jks
 *.keystore
+keystore.properties
+key.properties
 
 # Android Studio / Profiling
 .navigation/
