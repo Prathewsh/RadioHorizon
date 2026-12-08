@@ -355,7 +355,7 @@ fun SettingsScreen(
                         
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("VERSION", style = MetaSm.copy(color = Color.White.copy(alpha = 0.3f)))
-                            Text("1.0.0 (GOLD)", style = MetaSm.copy(color = Color(0xFF00FF7F), fontWeight = FontWeight.Bold))
+                            Text("v1.0 Stable", style = MetaSm.copy(color = Color(0xFF00FF7F), fontWeight = FontWeight.Bold))
                         }
                         
                         Spacer(modifier = Modifier.height(12.dp))

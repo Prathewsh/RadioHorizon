@@ -56,7 +56,7 @@ fun DashboardDrawerContent(
 
             // Footer
             Text(
-                text = "Version 1.0.0",
+                text = "v1.0 Stable",
                 style = MetaSm.copy(color = ColorTextMuted),
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
