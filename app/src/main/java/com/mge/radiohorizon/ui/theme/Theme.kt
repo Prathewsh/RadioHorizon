@@ -38,8 +38,6 @@ fun RadioHorizonTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = ColorBg.toArgb()
-            window.navigationBarColor = ColorBg.toArgb()
             window.setBackgroundDrawableResource(android.R.color.transparent)
             view.rootView.setBackgroundColor(ColorBg.toArgb())
             val insetsController = WindowCompat.getInsetsController(window, view)
