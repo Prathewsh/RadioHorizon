@@ -1,0 +1,57 @@
+# Gradle files
+.gradle/
+build/
+
+# IntelliJ IDEA files
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Android Studio files
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+
+# Kotlin files
+.kotlin/
+kotlin-daemon-*.sys.err
+kotlin-daemon-*.sys.out
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large JSON Temp files (found in your root)
+temp.json
+temp2.json
+temp3.json
+temp4.json
+
+# Agent specific files
+.gemini/
+.agents/
+.antigravity/
+
+# Build artifacts
+*.apk
+*.aab
+*.ap_
+*.aar
+*.bundle
+*.dex
+*.class
+app/release/
+
+# Signing keys
+*.jks
+*.keystore
+
+# Android Studio / Profiling
+.navigation/
+*.hprof
+
+# Logs
+*.log
