@@ -1,6 +1,8 @@
 package com.mge.radiohorizon.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Radio
@@ -19,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -166,29 +170,116 @@ fun StationsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Country Selector
+        // Curated Moods / Vibes (Gradient Cards)
+        val moods = listOf(
+            Triple("Lo-Fi", Color(0xFF4F46E5), Color(0xFF7E22CE)),
+            Triple("Jazz", Color(0xFFD97706), Color(0xFFC2410C)),
+            Triple("News", Color(0xFFE11D48), Color(0xFFB91C1C)),
+            Triple("Classical", Color(0xFF059669), Color(0xFF0F766E)),
+            Triple("Ambient", Color(0xFF0891B2), Color(0xFF1D4ED8)),
+            Triple("Rock", Color(0xFFDB2777), Color(0xFFBE123C)),
+            Triple("Electronic", Color(0xFF7C3AED), Color(0xFFA21CAF))
+        )
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(countries) { country ->
-                val isSelected = country == selectedCountry
+            items(moods) { (mood, startColor, endColor) ->
+                val isSelected = searchQuery.equals(mood, ignoreCase = true)
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(100.dp))
-                        .background(if (isSelected) Color(0xFF00FF7F) else Color(0xFF1E1E24))
-                        .clickable { selectedCountry = country }
-                        .padding(horizontal = 18.dp, vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = country.uppercase(),
-                        style = MetaSm.copy(
-                            color = if (isSelected) Color.Black else Color.White.copy(alpha = 0.7f),
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            letterSpacing = 1.sp
+                        .width(116.dp)
+                        .height(64.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Brush.linearGradient(listOf(startColor, endColor)))
+                        .then(
+                            if (isSelected) Modifier.border(2.dp, Color(0xFF00FF7F), RoundedCornerShape(14.dp))
+                            else Modifier
                         )
+                        .clickable {
+                            searchQuery = if (isSelected) "" else mood.lowercase()
+                        }
+                        .padding(12.dp)
+                ) {
+                    if (mood == "News") {
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .clip(RoundedCornerShape(100.dp))
+                                .background(Color.Black.copy(alpha = 0.4f))
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFFF4B4B))
+                            )
+                            Text(
+                                text = "LIVE",
+                                style = MetaSm.copy(color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                            )
+                        }
+                    }
+                    Text(
+                        text = mood,
+                        modifier = Modifier.align(Alignment.BottomStart),
+                        style = BodyMd.copy(color = Color.White, fontWeight = FontWeight.Bold)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Country Select Dropdown
+        var countryDropdownExpanded by remember { mutableStateOf(false) }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xFF1E1E24))
+                    .clickable { countryDropdownExpanded = true }
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "COUNTRY: ${selectedCountry.uppercase()}",
+                    style = MetaSm.copy(color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                )
+                Icon(
+                    imageVector = Icons.Filled.ArrowDropDown,
+                    contentDescription = "Select country",
+                    tint = Color(0xFF00FF7F)
+                )
+            }
+            DropdownMenu(
+                expanded = countryDropdownExpanded,
+                onDismissRequest = { countryDropdownExpanded = false },
+                containerColor = Color(0xFF141419)
+            ) {
+                countries.forEach { country ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = country,
+                                color = if (country == selectedCountry) Color(0xFF00FF7F) else Color.White,
+                                fontWeight = if (country == selectedCountry) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
+                        onClick = {
+                            selectedCountry = country
+                            countryDropdownExpanded = false
+                        }
                     )
                 }
             }

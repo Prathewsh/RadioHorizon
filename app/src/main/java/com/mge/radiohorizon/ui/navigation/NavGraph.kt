@@ -149,14 +149,27 @@ fun RadioHorizonNavGraph(
                 exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
             ) {
                 playingStation?.let { st ->
+                    val recordingState by viewModel.recordingState.collectAsState()
+                    val volume by viewModel.volume.collectAsState()
+                    val eqPreset by viewModel.eqPreset.collectAsState()
                     MiniPlayerDark(
                         station = st,
                         isPlaying = isPlaying,
                         isBuffering = isBuffering,
                         isFavorite = favoriteStations.any { it.stationuuid == st.stationuuid },
+                        isRecording = recordingState.isRecording,
+                        recordingSeconds = recordingState.elapsedSeconds,
+                        volume = volume,
+                        eqPreset = eqPreset,
                         onTogglePlayback = { viewModel.togglePlayback() },
                         onStop = { viewModel.stopPlayback() },
-                        onFavoriteClick = { viewModel.toggleFavorite(st) }
+                        onFavoriteClick = { viewModel.toggleFavorite(st) },
+                        onToggleRecord = {
+                            if (recordingState.isRecording) viewModel.stopRecording()
+                            else viewModel.startRecording()
+                        },
+                        onVolumeChange = { viewModel.setVolume(it) },
+                        onEqPresetChange = { viewModel.setEqPreset(it) }
                     )
                 }
             }

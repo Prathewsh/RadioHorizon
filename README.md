@@ -10,17 +10,20 @@ An Android internet radio player built with Jetpack Compose and Media3, featurin
 
 ## Features
 
-- **Home (Dashboard):** Interactive global station discovery with live playback status, buffering indicators, and quick play/pause/stop controls.
-- **Signals:** Browse and scan worldwide radio stations filtered by preferred languages and countries.
-- **Library:** Save favorite stations to your wishlist and revisit recently played stations from local listening history.
+- **Home (Explorer):** Interactive 3D globe set against a deep-space backdrop with animated shooting stars, active station pulsing green ring, Signal Analyzer (live local time and weather for the active station), Random Signal shuffle button, and **Hop Mode** constellation arcs connecting stations across countries by shared genre or language.
+- **Signals (Broadcasters):** Browse the Radio Browser directory with **Curated Moods / Vibes** (`Lo-Fi`, `Jazz`, `News` with live indicator, `Classical`, `Ambient`, `Rock`, `Electronic`), search by station name or tag, filter via the country dropdown or saved preferences, and load more signals on demand.
+- **Library (Wishlist, History & Custom):** Manage your Wishlist, revisit recent listening history, add and play **Custom Stations** by direct stream URL, and view your local **Listening Profile** (total listening time, top countries, and top genres).
+- **Mini-Player, Equalizer & Recording:** Play, pause, stop, or wishlist the active station; tap the station title for **Listen Together** sharing (`https://radiohorizon.vercel.app/?station=...` with a cosmic QR code card); expand **EQ** controls for Volume and Equalizer presets (`Flat`, `Bass Boost`, `Voice`); and record live streams to MP3 (`Music/RadioHorizon`).
 - **Background Playback:** Powered by Media3 `ExoPlayer` and `MediaSessionService` (`RadioService`) for continuous audio playback and system media controls.
-- **Settings:** Customize globe station density/quality, preferred languages, preferred countries, and manage or clear local data (wishlist, history, or all data).
+- **Settings (Preferences):** Configure Globe Visuals (`Performance`, `Balanced`, `High Fidelity` with confirmation prompt), toggle **Constellation Arcs (Hop Mode)** and **Atmosphere Glow**, set preferred languages and countries, and clear wishlist, history, or all local app data.
 
 ## Tech Stack
 
 - **Language:** Kotlin
 - **UI:** Jetpack Compose, Material 3, Figtree typography
-- **Audio & Media:** AndroidX Media3 (`ExoPlayer`, `MediaSessionService`, `MediaController`)
+- **3D Globe:** `globe.gl` & Three.js via `WebView`
+- **Audio & Media:** AndroidX Media3 (`ExoPlayer`, `MediaSessionService`, `MediaController`), `android.media.audiofx.Equalizer`
+- **QR Generation:** ZXing (`com.google.zxing:core`)
 - **Architecture:** MVVM with Unidirectional Data Flow (`RadioViewModel` + `StateFlow`)
 - **Navigation:** Navigation Compose (`Splash`, `Dashboard`, `Stations`, `Wishlist`, `Settings`)
 - **Local Storage:** Room (`StationDao`, `HistoryDao`) and DataStore Preferences (`SettingsManager`)

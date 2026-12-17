@@ -5,6 +5,7 @@ import android.media.MediaPlayer
 import androidx.compose.animation.*
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -17,7 +18,7 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -126,10 +127,25 @@ fun MiniPlayerDark(
     isPlaying: Boolean,
     isBuffering: Boolean, 
     isFavorite: Boolean = false,
+    isRecording: Boolean = false,
+    recordingSeconds: Int = 0,
+    volume: Float = 1.0f,
+    eqPreset: String = "flat",
     onTogglePlayback: () -> Unit,
     onStop: () -> Unit,
-    onFavoriteClick: () -> Unit = {}
+    onFavoriteClick: () -> Unit = {},
+    onToggleRecord: () -> Unit = {},
+    onVolumeChange: (Float) -> Unit = {},
+    onEqPresetChange: (String) -> Unit = {}
 ) {
+    var showAudioPanel by remember { mutableStateOf(false) }
+    var showShareDialog by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    var copiedLink by remember { mutableStateOf(false) }
+    val isLiveNews = (station.tags?.contains("news", ignoreCase = true) == true) ||
+        station.name.contains("news", ignoreCase = true)
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -138,6 +154,7 @@ fun MiniPlayerDark(
         colors = CardDefaults.cardColors(containerColor = Color(0xFF222228)),
         elevation = CardDefaults.cardElevation(defaultElevation = 16.dp)
     ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -168,18 +185,63 @@ fun MiniPlayerDark(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.width(16.dp))
-                Column {
-                    Text(
-                        text = if (isBuffering) "STABILIZING..." else if (isPlaying) "BROADCASTING" else "PAUSED", 
-                        style = MetaSm.copy(color = Color(0xFF00FF7F).copy(alpha = if (isPlaying || isBuffering) 1f else 0.4f), letterSpacing = 1.sp)
-                    )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { showShareDialog = true }
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (isLiveNews && isPlaying) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFFF4B4B))
+                            )
+                        }
+                        Text(
+                            text = if (isRecording) {
+                                val m = recordingSeconds / 60
+                                val s = recordingSeconds % 60
+                                "REC %02d:%02d".format(m, s)
+                            } else if (isBuffering) "STABILIZING..." else if (isPlaying) "BROADCASTING" else "PAUSED",
+                            style = MetaSm.copy(
+                                color = if (isRecording) Color(0xFFFF4B4B) else Color(0xFF00FF7F).copy(alpha = if (isPlaying || isBuffering) 1f else 0.4f),
+                                letterSpacing = 1.sp
+                            )
+                        )
+                    }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(text = station.name, style = BodyLg.copy(color = Color.White, fontWeight = FontWeight.Bold), maxLines = 1)
                 }
             }
             
             Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onToggleRecord) {
+                    Box(
+                        modifier = Modifier
+                            .size(16.dp)
+                            .clip(CircleShape)
+                            .background(if (isRecording) Color(0xFFFF4B4B) else Color.White.copy(alpha = 0.45f))
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (showAudioPanel) Color(0xFF00FF7F) else Color.White.copy(alpha = 0.08f))
+                        .clickable { showAudioPanel = !showAudioPanel }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "EQ",
+                        style = MetaSm.copy(
+                            color = if (showAudioPanel) Color.Black else Color.White.copy(alpha = 0.7f),
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                }
                 IconButton(onClick = onFavoriteClick) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
@@ -192,6 +254,188 @@ fun MiniPlayerDark(
                 }
             }
         }
+
+        androidx.compose.animation.AnimatedVisibility(visible = showAudioPanel) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text("VOL", style = MetaSm.copy(color = Color.White.copy(alpha = 0.6f), fontWeight = FontWeight.Bold))
+                    Slider(
+                        value = volume,
+                        onValueChange = onVolumeChange,
+                        modifier = Modifier.weight(1f),
+                        colors = SliderDefaults.colors(
+                            thumbColor = Color(0xFF00FF7F),
+                            activeTrackColor = Color(0xFF00FF7F),
+                            inactiveTrackColor = Color.White.copy(alpha = 0.15f)
+                        )
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf("flat" to "Flat", "bass_boost" to "Bass Boost", "voice" to "Voice").forEach { (id, label) ->
+                        val selected = eqPreset == id
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) Color(0xFF00FF7F) else Color.White.copy(alpha = 0.07f))
+                                .clickable { onEqPresetChange(id) }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                style = MetaSm.copy(
+                                    color = if (selected) Color.Black else Color.White.copy(alpha = 0.75f),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        }
+    }
+
+    if (showShareDialog) {
+        val shareUrl = "https://radiohorizon.vercel.app/?station=${android.net.Uri.encode(station.stationuuid)}"
+        val qrMatrix = remember(shareUrl) {
+            try {
+                com.google.zxing.qrcode.QRCodeWriter().encode(
+                    shareUrl,
+                    com.google.zxing.BarcodeFormat.QR_CODE,
+                    200,
+                    200,
+                    mapOf(com.google.zxing.EncodeHintType.MARGIN to 1)
+                )
+            } catch (_: Exception) {
+                null
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { showShareDialog = false },
+            containerColor = Color(0xFF141419),
+            title = null,
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(
+                                androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(Color(0xFF0B1026), Color(0xFF13112B), Color(0xFF081C24))
+                                )
+                            )
+                            .border(
+                                width = 2.dp,
+                                brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                                    listOf(Color(0xFF00FF7F), Color(0xFF38BDF8), Color(0xFFA855F7))
+                                ),
+                                shape = RoundedCornerShape(20.dp)
+                            )
+                            .padding(18.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                "RADIO HORIZON · LISTEN TOGETHER",
+                                style = MetaSm.copy(color = Color(0xFF38BDF8), fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+                            )
+                            Text(
+                                station.name,
+                                style = BodyLg.copy(color = Color.White, fontWeight = FontWeight.Bold),
+                                maxLines = 1
+                            )
+                            if (qrMatrix != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(180.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(Color.White.copy(alpha = 0.06f))
+                                        .padding(10.dp)
+                                ) {
+                                    androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                                        val w = qrMatrix.width
+                                        val h = qrMatrix.height
+                                        val cellW = size.width / w
+                                        val cellH = size.height / h
+                                        for (y in 0 until h) {
+                                            for (x in 0 until w) {
+                                                if (qrMatrix.get(x, y)) {
+                                                    drawRect(
+                                                        color = Color.White,
+                                                        topLeft = androidx.compose.ui.geometry.Offset(x * cellW, y * cellH),
+                                                        size = androidx.compose.ui.geometry.Size(cellW + 0.5f, cellH + 0.5f)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Text(
+                                "SCAN TO TUNE IN LIVE",
+                                style = MetaSm.copy(color = Color(0xFFA78BFA), fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.SemiBold)
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFF1E1E24))
+                            .padding(10.dp)
+                    ) {
+                        Text(
+                            text = shareUrl,
+                            style = MetaSm.copy(color = Color(0xFF00FF7F), fontSize = 10.sp),
+                            maxLines = 2
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(android.content.Intent.EXTRA_SUBJECT, "Listen to ${station.name} on Radio Horizon")
+                        putExtra(android.content.Intent.EXTRA_TEXT, "Tune in to ${station.name} with me: $shareUrl")
+                    }
+                    context.startActivity(android.content.Intent.createChooser(intent, "Share Station"))
+                }) {
+                    Text("Share", color = Color(0xFF00FF7F), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(shareUrl))
+                    copiedLink = true
+                }) {
+                    Text(if (copiedLink) "Copied!" else "Copy Link", color = Color.White.copy(alpha = 0.8f))
+                }
+            }
+        )
     }
 }
 
@@ -236,7 +480,9 @@ suspend fun fetchStations(country: String, nameSearch: String = "", languages: S
                             tags = obj.optString("tags", ""),
                             urlRaw = obj.optString("url_resolved", ""),
                             lat = if (obj.has("geo_lat") && !obj.isNull("geo_lat")) obj.optDouble("geo_lat").toFloat() else null,
-                            lng = if (obj.has("geo_long") && !obj.isNull("geo_long")) obj.optDouble("geo_long").toFloat() else null
+                            lng = if (obj.has("geo_long") && !obj.isNull("geo_long")) obj.optDouble("geo_long").toFloat() else null,
+                            language = stationLang.ifBlank { null },
+                            country = obj.optString("country", "").trim().ifBlank { null }
                         )
                     )
                 }

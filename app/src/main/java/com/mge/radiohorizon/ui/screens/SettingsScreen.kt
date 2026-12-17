@@ -33,6 +33,9 @@ fun SettingsScreen(
     onBack: () -> Unit
 ) {
     val currentQuality by viewModel.globeQuality.collectAsState()
+    val hopMode by viewModel.hopMode.collectAsState()
+    val globeGlow by viewModel.globeGlow.collectAsState()
+    var showHighFidelityConfirm by remember { mutableStateOf(false) }
     
     val qualityOptions = listOf(
         QualityOption("low", "Performance", "Optimized for older devices. Fewer signal nodes."),
@@ -45,6 +48,34 @@ fun SettingsScreen(
     var showIndividualConfirm by remember { mutableStateOf(false) }
     var individualType by remember { mutableStateOf("") } // "wishlist" or "history"
     var showSuccessDialog by remember { mutableStateOf(false) }
+
+    if (showHighFidelityConfirm) {
+        AlertDialog(
+            onDismissRequest = { showHighFidelityConfirm = false },
+            containerColor = Color(0xFF1E1E24),
+            title = { Text("Enable High Fidelity?", color = Color.White, style = BodyLg, fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "High Fidelity renders all mapped stations on the globe, which may take longer to load on some devices.",
+                    color = Color.White.copy(alpha = 0.7f),
+                    style = BodySm
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.setGlobeQuality("high")
+                    showHighFidelityConfirm = false
+                }) {
+                    Text("Enable", color = Color(0xFF00FF7F), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showHighFidelityConfirm = false }) {
+                    Text("Cancel", color = Color.White.copy(alpha = 0.6f))
+                }
+            }
+        )
+    }
 
     // Reusable Success Dialog for individual clears
     if (showSuccessDialog) {
@@ -192,7 +223,13 @@ fun SettingsScreen(
                             QualityItem(
                                 option = option,
                                 isSelected = currentQuality == option.id,
-                                onClick = { viewModel.setGlobeQuality(option.id) }
+                                onClick = {
+                                    if (option.id == "high" && currentQuality != "high") {
+                                        showHighFidelityConfirm = true
+                                    } else {
+                                        viewModel.setGlobeQuality(option.id)
+                                    }
+                                }
                             )
                             if (index < qualityOptions.size - 1) {
                                 HorizontalDivider(
@@ -200,6 +237,51 @@ fun SettingsScreen(
                                     color = Color.White.copy(alpha = 0.05f)
                                 )
                             }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E24)),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Column {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Constellation Arcs (Hop Mode)", color = Color.White, style = BodyMd, fontWeight = FontWeight.SemiBold)
+                                Text("Connect active station to matching genres/languages", color = Color.White.copy(alpha = 0.5f), style = MetaSm)
+                            }
+                            Switch(
+                                checked = hopMode,
+                                onCheckedChange = { viewModel.setHopMode(it) },
+                                colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = Color(0xFF00FF7F))
+                            )
+                        }
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = Color.White.copy(alpha = 0.05f))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Atmosphere Glow", color = Color.White, style = BodyMd, fontWeight = FontWeight.SemiBold)
+                                Text("Ambient halo around the 3D globe", color = Color.White.copy(alpha = 0.5f), style = MetaSm)
+                            }
+                            Switch(
+                                checked = globeGlow,
+                                onCheckedChange = { viewModel.setGlobeGlow(it) },
+                                colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = Color(0xFF00FF7F))
+                            )
                         }
                     }
                 }
@@ -355,20 +437,8 @@ fun SettingsScreen(
                         
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("VERSION", style = MetaSm.copy(color = Color.White.copy(alpha = 0.3f)))
-                            Text("v1.0 Stable", style = MetaSm.copy(color = Color(0xFF00FF7F), fontWeight = FontWeight.Bold))
+                            Text("v1.1 Stable", style = MetaSm.copy(color = Color(0xFF00FF7F), fontWeight = FontWeight.Bold))
                         }
-                        
-                        Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.05f))
-                        Spacer(modifier = Modifier.height(12.dp))
-                        
-                        Text("TECHNOLOGIES", style = MetaSm.copy(color = Color.White.copy(alpha = 0.3f)))
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            "Radio Browser API • Globe.gl • Three.js • Jetpack Compose • Kotlin Coroutines", 
-                            style = MetaSm.copy(color = Color.White.copy(alpha = 0.6f)),
-                            lineHeight = 16.sp
-                        )
                     }
                 }
             }

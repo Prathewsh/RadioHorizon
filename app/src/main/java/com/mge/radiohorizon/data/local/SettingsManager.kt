@@ -26,6 +26,11 @@ class SettingsManager(private val context: Context) {
         val GLOBE_QUALITY = androidx.datastore.preferences.core.stringPreferencesKey("globe_quality")
         val PREF_LANGUAGES = stringSetPreferencesKey("pref_languages")
         val PREF_COUNTRIES = stringSetPreferencesKey("pref_countries")
+        val HOP_MODE = booleanPreferencesKey("hop_mode")
+        val GLOBE_GLOW = booleanPreferencesKey("globe_glow")
+        val EQ_PRESET = androidx.datastore.preferences.core.stringPreferencesKey("eq_preset")
+        val CUSTOM_STATIONS_JSON = androidx.datastore.preferences.core.stringPreferencesKey("custom_stations_json")
+        val LISTENING_STATS_JSON = androidx.datastore.preferences.core.stringPreferencesKey("listening_stats_json")
     }
 
     val globeQuality: Flow<String> = context.dataStore.data.map { preferences ->
@@ -151,6 +156,62 @@ class SettingsManager(private val context: Context) {
     suspend fun setAnalyticsEnabled(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[ANALYTICS_ENABLED] = enabled
+        }
+    }
+
+    val hopMode: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[HOP_MODE] ?: false
+    }
+
+    suspend fun setHopMode(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[HOP_MODE] = enabled
+        }
+    }
+
+    val globeGlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[GLOBE_GLOW] ?: true
+    }
+
+    suspend fun setGlobeGlow(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[GLOBE_GLOW] = enabled
+        }
+    }
+
+    val eqPreset: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[EQ_PRESET] ?: "flat"
+    }
+
+    suspend fun setEqPreset(preset: String) {
+        context.dataStore.edit { preferences ->
+            preferences[EQ_PRESET] = preset
+        }
+    }
+
+    val customStationsJson: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[CUSTOM_STATIONS_JSON] ?: "[]"
+    }
+
+    suspend fun setCustomStationsJson(json: String) {
+        context.dataStore.edit { preferences ->
+            preferences[CUSTOM_STATIONS_JSON] = json
+        }
+    }
+
+    val listeningStatsJson: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[LISTENING_STATS_JSON] ?: "{}"
+    }
+
+    suspend fun setListeningStatsJson(json: String) {
+        context.dataStore.edit { preferences ->
+            preferences[LISTENING_STATS_JSON] = json
+        }
+    }
+
+    suspend fun resetAllPreferences() {
+        context.dataStore.edit { preferences ->
+            preferences.clear()
         }
     }
 }
